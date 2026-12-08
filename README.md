@@ -13,7 +13,8 @@ dublu clic pe setup.bat. Atentie: se sterg toate fisierele cu exceptia bazelor d
 
 ## Actualizare
 
-Identic cu ## Instalare
+Identic cu #**Instalare**#
+
 bazele de date dispozitii.txt si hotarari.txt raman neatinse (nu se modifica)
 
 ## Cerințe
@@ -24,7 +25,7 @@ bazele de date dispozitii.txt si hotarari.txt raman neatinse (nu se modifica)
 ## Fișiere
 
 - `roHD.zip` — arhiva care se instalează prin `setup.bat`
-- `setup.bat` — scriptul de instalare
+- `setup.bat` — scriptul de instalare/dezinstalare/actualizare
 - celelalte fisiere sunt deja existente in arhiva roHD.zip publicate doar ca backup
 
 # roDisp: aplicație Word pentru dispozițiile primarului
