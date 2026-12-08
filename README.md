@@ -7,11 +7,13 @@
 3. Trage fișierul `roHD.zip` peste `setup.bat` (drag & drop).
 4. Așteaptă ca instalarea să se finalizeze.
 
-##Dezinstalare
+## Dezinstalare
+
 dublu clic pe setup.bat. Atentie: se sterg toate fisierele cu exceptia bazelor de date dispozitii.txt si hotarari.txt
 
-##Actualizare
-Identic cu ##Instalare
+## Actualizare
+
+Identic cu ## Instalare
 bazele de date dispozitii.txt si hotarari.txt raman neatinse (nu se modifica)
 
 ## Cerințe
