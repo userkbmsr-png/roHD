@@ -272,3 +272,295 @@ Anonimizarea se face prin expresii regulate și poate să nu prindă toate cazur
 4. **Adresa PJT**: creează adresa pentru un interval de dispoziții.
 5. **Abrogat**: marchează dispoziția și redenumește PDF-urile.
 6. **Caut in arhiva**: găsește și editează dispozițiile existente.
+
+# roHot: aplicație Word pentru hotărârile Consiliului Local
+
+**Fișier:** `roHot.docm` (document Word cu macro-uri VBA)
+**Scop:** pregătirea și gestionarea ședințelor Consiliului Local: proiecte de hotărâre, hotărâri adoptate pe baza votului consilierilor, dispoziția de convocare cu ordinea de zi, anunțul public, minuta, procesul-verbal, prezența și rapoartele anuale.
+
+---
+
+## 1. Prezentare generală
+
+roHot funcționează ca roDisp, dar pentru activitatea consiliului:
+
+- **Formularul** este un document Word cu *content controls* (câmpuri cu tag, de exemplu `nr`, `data`, `titlu`, `nrpr`, `tipsed`).
+- **Baza de date** este fișierul text `hotarari.txt`, cu o linie pentru fiecare proiect sau hotărâre.
+- **Votul** se înregistrează într-un tabel cu consilierii și se centralizează automat într-un text.
+- **Documentele** se generează în PDF din șabloane: proiectul, hotărârea, varianta GRPD, referatul, convocatorul, anunțul, minuta și procesul-verbal.
+- **Salvarea online** copiază fișierele în Google Drive sau OneDrive, dacă sunt instalate.
+- **Email** pregătește `Post.ini` și lansează `word\roMail.exe`, pentru consilieri, pentru publicare pe site sau pentru anunțul public.
+- **Ribbon-ul** este tabul *roHotarari*, cu butoane grupate.
+
+Diferența față de roDisp: aici o ședință grupează mai multe proiecte, iar fiecare proiect trece printr-un vot înainte să devină hotărâre.
+
+---
+
+## 2. Structura fișierelor
+
+```
+<folder_aplicatie>\
+├── roHot.docm               ← formularul
+├── hotarari.txt             ← baza de date (creată automat)
+├── dispozitii.txt           ← dispozițiile (convocarea se adaugă aici)
+├── config.ini               ← setările aplicației
+├── Post.ini                 ← generat temporar la trimiterea email
+├── word\
+│   ├── roMail.exe           ← programul de trimitere email
+│   └── șabloanele Word ale documentelor (proiect, hotărâre, GRPD, referat, convocator, anunț, minută, PV)
+└── ...
+```
+
+**Atenție:** convocatorul adaugă o linie în `dispozitii.txt` din același folder. Dacă folosiți și roDisp, cele două aplicații trebuie să lucreze cu același fișier, altfel dispoziția de convocare nu apare în arhiva de dispoziții.
+
+### Folderele de lucru
+
+| Folder | Conținut |
+|---|---|
+| Hotararile Autoritatii Deliberative | Hotărârile adoptate (publice) |
+| Proiectele de hotarari ale autoritatii deliberative | Proiectele de hotărâre (publice) |
+| GRPD | Varianta anonimizată a hotărârii individuale (privat) |
+| ProiecteGRPD | Varianta anonimizată a proiectului individual (privat) |
+| Referate | Referatele de aprobare (publice) |
+| Adrese | Adresele de înaintare către Prefect (publice) |
+| Anunturi publice | Anunțul public pentru proiectele de hotărâre (public) |
+| Procese-verbale de sedinta | Procesele-verbale (public) |
+| Minute de sedinta | Minutele ședinței |
+| Sedinte CL\Sedinta din AAAA-LL-ZZ | Toate documentele unei ședințe, într-un subfolder cu data ședinței |
+
+Numele fișierelor sunt de forma `Hotararea nr.NNN-AAAA <titlu>.pdf` sau `Proiect ... .pdf`.
+
+---
+
+## 3. Interfața (tabul roHotarari)
+
+### Grupul „Introducere Date"
+| Buton | Ce face |
+|---|---|
+| **Adauga nou** | Golește formularul pentru un proiect nou. |
+| **Arhiva** | Deschide arhiva din `hotarari.txt` pentru căutare și editare. |
+| **Import** | Preia textul dintr-un fișier Word sau PDF (inclusiv scanat). |
+| **Internet** | Caută pe Google legislația pentru titlul curent. |
+
+### Grupul „Acțiuni"
+| Buton | Ce face |
+|---|---|
+| **+ Proiect** | Verifică datele, salvează proiectul și generează PDF-ul proiectului. |
+| **+ Hotarare** | După vot, generează hotărârea, dar doar dacă proiectul există. |
+| **+ Dispoziție** | Creează dispoziția de convocare cu ordinea de zi a ședinței și o salvează în `dispozitii.txt`. |
+
+### Grupul „Documente" (meniul *Deschid PDF*)
+| Buton | Ce face |
+|---|---|
+| **Hotărâre** | Deschide sau tipărește hotărârea. |
+| **Proiect** | Deschide sau tipărește proiectul de hotărâre. |
+| **Hotărâre GRPD** / **Proiect GRPD** | Doar pentru tipul *Individual*. |
+| **Referat** | Deschide referatul. |
+| **Tiparesc toate** | Tipărește toate PDF-urile pentru proiectul curent. |
+| **Deschid toate PDF** | Deschide toate PDF-urile proiectului curent. |
+
+### Grupul „Publicare"
+| Buton | Ce face |
+|---|---|
+| **Adresă** | Creează adresa de înaintare către Prefect cu hotărârile din ședință. |
+| **Anunț public** | Generează anunțul și îl trimite prin email pentru publicare. |
+| **Postare site** | Trimite documentele ședinței pe adresa de publicare de pe site. |
+| **Email** | Trimite documentele ședinței consilierilor. |
+
+### Grupul „Dosare"
+- **Dosar sedință**: deschide folderul ședinței curente.
+- **Online Drive**: deschide folderul sincronizat cu Google Drive sau OneDrive.
+- **Monitor local**: deschide pagina de internet a instituției.
+
+### Grupul „Rezumate"
+- **Minuta ședinței**: generează minuta și o copiază în cloud.
+- **Proces verbal**: generează procesul-verbal și îl copiază în cloud, dacă există hotărâri generate.
+
+### Grupul „Sinteze"
+- **Prezență**: generează raportul lunar de prezență.
+- **Raport anual**: generează raportul anual al hotărârilor.
+
+### Grupul „Setări"
+- **Modific Comisii**: deschide formularul pentru comisiile de specialitate.
+- **Modific setări**: deschide formularul pentru consilieri, compartimente, inițiatori și alte liste din `config.ini`.
+- **Refac PDF**: regenerează PDF-urile pentru un interval de numere (`PrintRange`).
+
+### Grupul „Închid"
+- **Inchid**: închide aplicația fără să salveze modificările Word.
+
+---
+
+## 4. Câmpurile formularului
+
+| Tag | Descriere | Obligatoriu |
+|---|---|---|
+| `nr` | Numărul hotărârii (numai cifre) | Da |
+| `nrpr` | Numărul proiectului (numai cifre) | Da |
+| `data` | Data ședinței (zz.ll.aaaa) | Da |
+| `ora` | Ora ședinței | Da (pentru convocare) |
+| `tipsed` | Tipul ședinței (ordinară, extraordinară) | Da |
+| `titlu` | Titlul proiectului | Da |
+| `legislatie` | Temeiul legal | Da |
+| `articole` | Textul articolelor | Da |
+| `articole_GRPD` | Versiunea anonimizată a articolelor (la tipul Individual) | Da, la tip Individual |
+| `tip` | Normativ sau Individual | Da |
+| `init` și `numeinit` | Inițiatorul și numele acestuia (din combo) | Da |
+| `raportor` și `numerap` | Raportorul și numele acestuia | Nu |
+| `nrrap` | Numărul raportului | Nu |
+| `comisie` și `prescom` | Comisia de specialitate și președintele comisiei | Da |
+| `compartiment` și `numecomp` | Compartimentul emitent | Da |
+| `datapr` | Data proiectului | Nu |
+| `referat` | Textul referatului | Da |
+| `anexe` | Anexe (se alege fișierul) | Nu |
+| `majoritate` | Tipul majorității necesare (simplă, calificată, absolută) | Da |
+| `sitvot` | Centralizarea voturilor (se completează automat) | Nu |
+| `pres` | Președintele de ședință | Da |
+| `nrdisp` | Numărul dispoziției de convocare (se propune automat) | Nu |
+| `convoc` | Ordinea de zi (se completează automat) | Nu |
+| `loc`, `primar`, `emol` | Localitatea, primarul și adresa Monitorului Oficial, folosite în documente | Nu |
+
+Mai există un tabel cu cei 9 consilieri (etichetele `c1`–`c9`). Consilierii sunt citiți din `config.ini` și au câte un câmp de vot.
+
+---
+
+## 5. Fluxul de lucru pas cu pas
+
+### A. Pregătirea ședinței
+1. Deschideți `roHot.docm` cu macro-urile activate. Aplicația propune automat numărul dispoziției de convocare, adică ultima dispoziție + 1.
+2. Pentru fiecare proiect de hotărâre, apăsați **Adauga nou**, completați câmpurile și apăsați **+ Proiect**.
+3. Aplicația verifică numărul proiectului. Dacă nu este primul număr liber din an, vă propune corectarea.
+4. Aplicația salvează proiectul în `hotarari.txt` și generează PDF-ul proiectului.
+5. Repetați pentru toate proiectele ședinței. Ele vor apărea în ordinea de zi.
+
+### B. Convocarea
+1. Apăsați **+ Dispoziție**.
+2. Aplicația construiește ordinea de zi din toate proiectele cu aceeași dată și textul convocării.
+3. Se generează PDF-ul convocatorului și se adaugă o linie de tip *Normativ* în `dispozitii.txt`.
+4. Apăsați **Anunț public** pentru publicarea anunțului. Apăsați **Email** pentru consilieri.
+
+### C. Votul și hotărârea
+1. Completați câmpul `majoritate` (tipul majorității necesare) pentru proiect. Butonul de explicație afișează articolul din Codul administrativ.
+2. În tabelul consilierilor alegeți pentru fiecare consilier una dintre opțiunile: *pentru*, *impotriva*, *abtinere*, *nu delibereaza*, *nu voteaza*, *absent* sau *absent motivat*.
+3. Aplicația centralizează voturile în câmpul `sitvot` (de exemplu „5 voturi Pentru, 1 voturi Impotriva, 1 voturi Abtinere, ...").
+4. Apăsați **+ Hotarare**. Aplicația cere confirmarea rezultatului înainte să genereze hotărârea. Dacă proiectul nu există, nu generează nimic.
+
+### D. Documentele de după ședință
+1. **Minuta ședinței** pentru minută.
+2. **Proces verbal** pentru procesul-verbal.
+3. **Adresă** pentru înaintarea hotărârilor către Prefect.
+4. **Dosar sedință** pentru a vedea toate documentele ședinței.
+
+### E. Import dintr-un document existent
+1. Apăsați **Import** și alegeți fișierul.
+2. Aplicația extrage titlul, legislația și articolele.
+3. Verificați rezultatul înainte de generare.
+
+---
+
+## 6. Baza de date `hotarari.txt`
+
+- Fișier text UTF-8, o linie pentru fiecare proiect sau hotărâre.
+- Câmpurile sunt separate prin `#`.
+- Are 28 de câmpuri, printre care: data, ora, tipul ședinței, numărul și data proiectului, titlul, inițiatorul, raportorul, comisia, compartimentul, referatul, anexele, majoritatea, numărul dispoziției, starea votului și numărul hotărârii.
+- Limita este de 10 000 de înregistrări.
+- **Arhiva** permite căutarea și editarea. Un număr care există deja poate fi suprascris, sau se poate adăuga cu primul număr liber.
+
+---
+
+## 7. Salvarea online
+
+- Aplicația detectează Google Drive sau OneDrive instalat și sincronizat.
+- La deschidere, `hotarari.txt` se copiază în cloud cu numele `hotarari s<săptămâna>.txt`.
+- PDF-urile publice (hotărâri, proiecte, referate, anunțuri, PV și minute) se copiază în folderele cloud corespunzătoare.
+- La închidere se generează registrul anual (`registru hotarari <an>.pdf`) și se copiază în cloud.
+- Cloud-ul se configurează în `config.ini`.
+
+---
+
+## 8. Email și publicare
+
+| Acțiune | Destinatar | Subiect (exemplu) |
+|---|---|---|
+| Email | consilierii, adresa din `config.ini` | `Sedinta din 08.12.2026` |
+| Postare site | adresa de publicare din `config.ini` | `[consilieri] Sedinta din 08.12.2026` |
+| Anunț public | adresa de publicare din `config.ini` | `Anunt public 08.12.2026` |
+
+Mesajele sunt generate automat și includ numele primarului și localitatea. Fișierul atașat este folderul ședinței, deci consilierii primesc toate documentele.
+
+Programul `roMail.exe` trebuie să fie în folderul `word\`. Se citește `Post.ini` și se trimite emailul fără alte intervenții.
+
+---
+
+## 9. Anonimizare (GRPD)
+
+Pentru proiectele de tip *Individual*, textul din `articole` este copiat în `articole_GRPD` și anonimizat automat: numele sunt înlocuite, CNP-urile sunt șterse și domiciliile sunt înlocuite. Anonimizarea se face prin expresii regulate și trebuie verificată mereu înainte de generare.
+
+---
+
+## 10. Fișierul `config.ini`
+
+| Secțiune | Cheie | Rol |
+|---|---|---|
+| `[general]` | `warn` | Afișează avertismentele Word (`da`/`nu`) |
+| `[general]` | `depanare` | Export de depanare a codurilor VBA (`da`/`nu`) |
+| `[array]` | `email` | Adresa consilierilor |
+| `[array]` | `wordpress` | Adresa de publicare pe site |
+| `[array]` | `emol` | Adresa Monitorului Oficial Local |
+| `[array]` | `lasthot` | Ultimul număr de hotărâre folosit |
+| `[array]` | `lastdisp` | Ultimul număr de dispoziție folosit |
+| `[array]` | `consilieri` | Lista consilierilor, separată prin `;` |
+| `[array]` | `google`, `online` | Setări online |
+| `[combo]` | `compartiment` | Compartimentele, de forma `Nume\|Reprezentant;...` |
+| `[combo]` | `init`, `comisie`, `raportor` | Liste de inițiatori, comisii și raportori |
+| `[general]` | `actualizare` | Reîncarcă listele combo din `config.ini` la deschidere (`da`/`nu`) |
+
+---
+
+## 11. Ce se întâmplă la deschidere și închidere
+
+**La deschidere:**
+- se verifică fișierele necesare, iar dacă lipsesc aplicația se închide;
+- se încarcă `hotarari.txt` și se face copia săptămânală în cloud;
+- se reîncarcă listele combo, dacă este activată actualizarea;
+- se propune numărul dispoziției de convocare (`lastdisp` + 1);
+- se completează automat președintele, comisia, raportorul și compartimentul;
+- se protejează câmpurile și se ascund taburile Word;
+- se șterge `Post.ini` vechi.
+
+**La închidere:**
+- se generează registrul anual al hotărârilor;
+- se copiază registrul în cloud.
+
+---
+
+## 12. Reguli importante
+
+1. **Nu se pot modifica hotărârile din anii anteriori.** Dacă data ședinței nu este în anul curent, aplicația propune data ultimei ședințe sau data de azi.
+2. **Numărul proiectului se corectează automat** la primul număr disponibil, dacă utilizatorul acceptă.
+3. **Hotărârea nu se poate genera fără proiect.**
+4. **Votul trebuie completat înainte de hotărâre.** Rezultatul se confirmă înainte de generare.
+5. **Majoritatea** se alege din listă: simplă (peste jumătate din consilierii prezenți), calificată (două treimi din consilierii în funcție) sau absolută (peste jumătate din consilierii în funcție).
+
+---
+
+## 13. Puncte de atenție
+
+1. **Macro-urile trebuie activate.** Fără ele butoanele nu funcționează.
+2. **Șabloanele trebuie să fie în folderul `word\`** cu numele așteptate de cod.
+3. **Dispoziția de convocare se scrie în `dispozitii.txt`** din folderul aplicației. Dacă folosiți și roDisp, păstrați ambele aplicații în același folder.
+4. **Textele legale sunt în cod.** Articolele citate din Codul administrativ (OUG 57/2019) și explicațiile despre majorități sunt scrise direct în VBA. Schimbările legislative cer modificarea codului.
+5. **Limita de 10 000 de înregistrări** din `hotarari.txt`.
+6. **Butonul „Refac PDF"** apelează `PrintRange`, deci regenerează un interval de numere, nu toate documentele.
+7. **Anonimizarea GRPD** trebuie verificată manual.
+8. **Copia cloud se face fără confirmare.** Dacă sincronizarea nu rulează, fișierele rămân doar local.
+9. **`roMail.exe` trebuie să existe** în `word\`, altfel emailul nu pleacă.
+
+---
+
+## 14. Rezumat rapid
+
+1. Pentru fiecare proiect: completați formularul și apăsați **+ Proiect**.
+2. Pentru convocare: **+ Dispoziție**, apoi **Anunț public** și **Email**.
+3. După ședință: completați majoritatea și votul pentru fiecare consilier, apoi **+ Hotarare**.
+4. Documentele finale: **Minuta ședinței**, **Proces verbal**, **Adresă**.
+5. Arhiva și căutarea: **Arhiva**.
