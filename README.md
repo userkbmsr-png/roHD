@@ -2,10 +2,17 @@
 
 ## Instalare
 
-1. Descarcă fișierul `roHD.zip` din acest repository.
-2. Deschide folderul unde ai descărcat fișierul.
+1. Descarcă fișierul `roHD.zip` si fișierul `setup.bat` din acest repository.
+2. Deschide folderul unde ai descărcat fișierele.
 3. Trage fișierul `roHD.zip` peste `setup.bat` (drag & drop).
 4. Așteaptă ca instalarea să se finalizeze.
+
+##Dezinstalare
+dublu clic pe setup.bat. Atentie: se sterg toate fisierele cu exceptia bazelor de date dispozitii.txt si hotarari.txt
+
+##Actualizare
+Identic cu ##Instalare
+bazele de date dispozitii.txt si hotarari.txt raman neatinse (nu se modifica)
 
 ## Cerințe
 
@@ -16,6 +23,7 @@
 
 - `roHD.zip` — arhiva care se instalează prin `setup.bat`
 - `setup.bat` — scriptul de instalare
+- celelalte fisiere sunt deja existente in arhiva roHD.zip publicate doar ca backup
 
 # roDisp: aplicație Word pentru dispozițiile primarului
 
